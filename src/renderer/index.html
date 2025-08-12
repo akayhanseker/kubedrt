@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KubeDRT – Kubernetes Disaster Recovery Tool</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles/output.css">
+    
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:;">
+</head>
+<body style="font-family: 'Ubuntu', sans-serif; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+    <div class="min-vh-100">
+        <!-- Header -->
+        <header class="text-white shadow-lg" style="background: linear-gradient(135deg, #C7003D 0%, #FF6A00 100%); min-height:unset;">
+            <div class="container py-4 position-relative">
+              
+              <!-- Sağ üstte Versiyon ve Durum -->
+              <div class="position-absolute top-0 end-0 p-3 d-flex flex-column align-items-end gap-2">
+                <div class="d-flex align-items-center gap-2 bg-white bg-opacity-20 rounded-pill px-3 py-2" style="color:#222; background:rgba(255,255,255,0.85);">
+                  <span class="fw-semibold">v1.0.0</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 bg-white bg-opacity-20 rounded-pill px-3 py-2" style="color:#222; background:rgba(255,255,255,0.85);">
+                  <div class="bg-success rounded-circle" style="width: 12px; height: 12px; animation: pulse 2s infinite;"></div>
+                  <span class="fw-semibold">Ready</span>
+                </div>
+              </div>
+          
+              <!-- Ortalanmış başlık alanı -->
+              <div class="d-flex flex-column align-items-center justify-content-center text-center gap-3">
+                <div class="bg-white bg-opacity-20 p-0 rounded-4 shadow-lg d-flex align-items-center justify-content-center" style="width:120px; height:120px;">
+                  <img src="assets/KubeDRT.jpg" alt="KubeDRT" style="max-width:100px; max-height:100px; width:100%; height:100%; object-fit:contain;">
+                </div>
+                <h1 class="display-5 fw-bold mb-1">KubeDRT</h1>
+                <p class="fs-5 opacity-75 fw-medium mb-0">Kubernetes Disaster Recovery Tool</p>
+              </div>
+            </div>
+          </header>
+          
+
+        <!-- Main Content -->
+        <main class="container py-5">
+            <div class="row g-4">
+                <!-- Dependency Check Section -->
+                <div class="col-12">
+                    <div class="card shadow-sm border-0" style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 248, 255, 0.95) 100%);">
+                        <div class="card-body p-4">
+                            <h2 class="card-title h4 mb-4">
+                                <i class="fas fa-check-circle text-primary me-2"></i>
+                                System Requirements
+                            </h2>
+                            <div id="dependency-status" class="row g-3">
+                                <!-- Dependency cards will be inserted here -->
+                            </div>
+                            <div class="mt-4">
+                                <button id="check-dependencies" class="btn btn-primary me-2">
+                                    <i class="fas fa-sync-alt me-2"></i>Check Requirements
+                                </button>
+                                <button id="install-dependencies" class="btn btn-success">
+                                    <i class="fas fa-download me-2"></i>Auto Install
+                                </button>
+                            </div>
+                         <div class="border rounded p-3 bg-dark text-light mt-3" style="height: 220px; overflow-y: auto;">
+                             <pre id="deps-log" class="mb-0" style="font-family: 'Courier New', monospace; font-size: 0.85rem;"></pre>
+                         </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuration Section -->
+                <div class="col-12">
+                    <div class="card shadow-sm border-0" style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 248, 240, 0.95) 100%);">
+                        <div class="card-body p-4">
+                            <h2 class="card-title h4 mb-4">
+                                <i class="fas fa-cog text-warning me-2"></i>
+                                Configuration
+                            </h2>
+                            <form id="config-form">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="github-repo" class="form-label">GitHub Repository</label>
+                                        <input type="text" class="form-control" id="github-repo" placeholder="https://github.com/user/repo.git" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="kubeconfig-path" class="form-label">Kubeconfig Path</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="kubeconfig-path" placeholder="e.g., C:\\Users\\user\\Downloads\\kubeconfig-istanbul.yaml" required>
+                                            <button class="btn btn-outline-secondary" type="button" id="browse-kubeconfig">
+                                                <i class="fas fa-folder-open"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <button type="submit" class="btn btn-primary me-2">
+                                        <i class="fas fa-save me-2"></i>Save & Push
+                                    </button>
+                                    <button type="button" id="stop-auto-push" class="btn btn-outline-danger">
+                                        <i class="fas fa-stop-circle me-2"></i>Stop Auto Push
+                                    </button>
+                                </div>
+                            </form>
+                            <div class="border rounded p-3 bg-dark text-light mt-3" style="height: 220px; overflow-y: auto;">
+                                <pre id="config-log" class="mb-0" style="font-family: 'Courier New', monospace; font-size: 0.85rem;"></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            
+
+                 <!-- Credentials (Terraform AK/SK) -->
+                <div class="col-12">
+                    <div class="card shadow-sm border-0" style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 240, 240, 0.95) 100%);">
+                        <div class="card-body p-4">
+                            <h2 class="card-title h4 mb-4">
+                                <i class="fas fa-key text-danger me-2"></i>
+                                Credentials
+                            </h2>
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-6">
+                                    <label for="cred-access" class="form-label">Access Key</label>
+                                    <input type="text" class="form-control" id="cred-access" placeholder="Access Key">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="cred-secret" class="form-label">Secret Key</label>
+                                    <input type="password" class="form-control" id="cred-secret" placeholder="Secret Key">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Healthcheck Section -->
+                <div class="col-12">
+                    <div class="card shadow-sm border-0" style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 255, 255, 0.95) 100%);">
+                        <div class="card-body p-4">
+                            <h2 class="card-title h4 mb-4">
+                                <i class="fas fa-heartbeat text-danger me-2"></i>
+                                Healthcheck
+                            </h2>
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-4">
+                                    <label for="health-ip" class="form-label">Cluster IP / Host</label>
+                                    <input type="text" class="form-control" id="health-ip" placeholder="Örn: 10.0.0.10 veya example.com">
+                                </div>
+                                <div class="col-md-3">
+                                     <label for="health-interval" class="form-label">Interval (s)</label>
+                                    <input type="number" min="2" class="form-control" id="health-interval" value="10">
+                                </div>
+                                <div class="col-md-5">
+                                    <button id="health-start" class="btn btn-success me-2">
+                                         <i class="fas fa-play me-2"></i>Start
+                                    </button>
+                                    <button id="health-stop" class="btn btn-outline-danger">
+                                         <i class="fas fa-stop me-2"></i>Stop
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mt-3 d-flex align-items-center flex-wrap gap-3">
+                                <span class="badge bg-secondary" id="health-count">0</span>
+                                 <span class="text-muted" id="health-status">Ready</span>
+                                 <span class="badge bg-warning text-dark d-none" id="failover-countdown">Auto failover in: 60s</span>
+                            </div>
+                            <div class="border rounded p-3 bg-dark text-light mt-3" style="height: 220px; overflow-y: auto;">
+                                <pre id="health-log" class="mb-0" style="font-family: 'Courier New', monospace; font-size: 0.85rem;"></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Terraform Section -->
+                <div class="col-12">
+                    <div class="card shadow-sm border-0" style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 240, 0.95) 100%);">
+                        <div class="card-body p-4">
+                            <h2 class="card-title h4 mb-4">
+                                <i class="fas fa-cubes text-primary me-2"></i>
+                                Terraform
+                            </h2>
+                            <!-- AK/SK girişleri "Kimlik Bilgileri" kartına taşındı -->
+                            <div class="mt-3">
+                                <button id="tf-start" class="btn btn-primary me-2">
+                                     <i class="fas fa-play me-2"></i>Start Provisioning
+                                </button>
+                                <button id="tf-stop" class="btn btn-outline-danger">
+                                     <i class="fas fa-stop me-2"></i>Stop
+                                </button>
+                                <button id="tf-destroy" class="btn btn-danger ms-2">
+                                     <i class="fas fa-trash me-2"></i>Destroy
+                                </button>
+                            </div>
+                            <div class="border rounded p-3 bg-dark text-light mt-3" style="height: 260px; overflow-y: auto;">
+                                <pre id="tf-log" class="mb-0" style="font-family: 'Courier New', monospace; font-size: 0.85rem;"></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pull/Deploy (Git -> CCE) Section -->
+                <div class="col-12">
+                    <div class="card shadow-sm border-0" style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 248, 255, 0.95) 100%);">
+                        <div class="card-body p-4">
+                            <h2 class="card-title h4 mb-4">
+                                <i class="fas fa-download text-primary me-2"></i>
+                                Pull / Deploy (Git -> CCE)
+                            </h2>
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-6">
+                                    <label for="pull-repo" class="form-label">GitHub Repository</label>
+                                     <input type="text" class="form-control" id="pull-repo" placeholder="https://github.com/user/repo.git">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="pull-kubeconfig" class="form-label">Kubeconfig (Ankara)</label>
+                                    <div class="input-group">
+                                         <input type="text" class="form-control" id="pull-kubeconfig" placeholder="e.g., C:\\Users\\user\\Downloads\\kubeconfig-ankara.yaml">
+                                        <button class="btn btn-outline-secondary" type="button" id="browse-pull-kubeconfig">
+                                            <i class="fas fa-folder-open"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 d-flex align-items-center flex-wrap gap-3">
+                                <button id="pull-start" class="btn btn-primary">
+                                     <i class="fas fa-play me-2"></i>Start Pull/Deploy
+                                </button>
+                                <button id="pull-stop" class="btn btn-outline-danger">
+                                     <i class="fas fa-stop me-2"></i>Stop
+                                </button>
+                                <button id="pull-timeout-cancel" class="btn btn-outline-warning">
+                                     <i class="fas fa-hourglass-end me-2"></i>Cancel Countdown
+                                </button>
+                                 <span class="badge bg-warning text-dark d-none" id="pull-timeout">Auto start in: 120s</span>
+                            </div>
+
+                            <div class="border rounded p-3 bg-dark text-light mt-3" style="height: 220px; overflow-y: auto;">
+                                <pre id="pull-log" class="mb-0" style="font-family: 'Courier New', monospace; font-size: 0.85rem;"></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+            </div>
+        </main>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom Scripts -->
+    <script src="scripts/renderer.js"></script>
+    
+    <style>
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .bg-gradient {
+            background: linear-gradient(90deg, #dc3545 0%, #fd7e14 100%);
+        }
+    </style>
+</body>
+</html> 

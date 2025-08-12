@@ -1,0 +1,49 @@
+{
+  "name": "devops-ui",
+  "version": "1.0.6",
+  "description": "Huawei Cloud DevOps Automation Tool",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "dist": "electron-builder",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "electron",
+    "devops",
+    "huawei-cloud",
+    "bootstrap"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "build": {
+    "appId": "com.yourcompany.devopsui",
+    "productName": "KubeDRT",
+    "artifactName": "${productName}-${version}-Setup.${ext}",
+    "win": {
+      "target": "nsis",
+      "icon": "src/renderer/assets/KubeDRT.ico",
+      "executableName": "Kubernetes Disaster Recovery Tool"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "extraResources": [
+      {
+        "from": "src/backend/python",
+        "to": "python"
+      },
+      {
+        "from": "src/backend/terraform",
+        "to": "terraform"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^37.2.6",
+    "electron-builder": "^26.0.12"
+  }
+}
